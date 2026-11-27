@@ -30,7 +30,9 @@ Confirmed working by the owner on a Paper Pro Move (`reMarkable Chiappa`), OS 3.
 | `/qml/device/view/documentview/DocumentView.qml` | `onPenThicknessSelected` |
 | `/qt/qml/xofm/libs/toolbar/qml/WritingTool.qml` | `menuThickness`, `ensureSelection`, `selected`, headings |
 
-The patch uses plain names, not qmldiff's hashed form. It contains short excerpts of reMarkable's QML.
+The committed patch is in qmldiff's hashed form, made with the OS 3.29.1.0 `hashtab`. Keep it hashed: do not commit a readable copy or paste reMarkable's code into the repository. Comments are not hashed.
+
+To edit it, copy it outside the repository, unhash with `qmldiff hash-diffs -r <hashtab> <copy>`, edit, then hash again with `qmldiff hash-diffs <hashtab> <copy>`. Both change the file in place. Unhashing turns `//` comments into `/* */`.
 
 ## Verifying a change on the computer
 
@@ -39,7 +41,7 @@ The patch uses plain names, not qmldiff's hashed form. It contains short excerpt
 3. Extracted files have no names. `DocumentView.qml` is the one containing `onPenThicknessSelected` and `id: documentViewTools`. `WritingTool.qml` is the one with `objectName: "penMenu"`. Place them at the resource paths above.
 4. The `hashtab` lists the resource paths: after the header, records are an 8-byte hash, a 4-byte big-endian length and the string.
 5. Build [qmldiff](https://github.com/asivery/qmldiff) with `cargo build --release --locked`.
-6. Run `qmldiff apply-diffs -c <qml-root> <out> <absolute path to the .qmd>`.
+6. Run `qmldiff apply-diffs --hashtab <hashtab> -c <qml-root> <out> <absolute path to the .qmd>`.
 7. qmldiff reformats its output. To see only real changes, also apply a no-op patch (a `TRAVERSE` of each root object with an empty body) and diff the two outputs. Check that every intended line changed.
 
 A clean apply does not prove on-device behaviour.

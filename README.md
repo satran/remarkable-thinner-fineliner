@@ -42,6 +42,8 @@ Both can be installed with the [Vellum](https://vellum.delivery) package manager
 vellum add xovi qt-resource-rebuilder
 ```
 
+The patch is [hashed](https://github.com/asivery/qmldiff#hashing): names from reMarkable's code are written as numbers. qt-resource-rebuilder translates them back using a `hashtab` file in `/home/root/xovi/exthome/qt-resource-rebuilder/`, which must match your OS version. If it is missing, or you have updated the OS since creating it, rebuild it on the tablet with `/home/root/xovi/rebuild_hashtable`.
+
 On your computer you only need `ssh` and `scp`.
 
 ## Install
@@ -84,7 +86,7 @@ If you report a problem, include your device model, OS version and any other `.q
 
 ## Choosing a different size
 
-The patch uses `1.5` in two places in [finelinerThinMedium.qmd](finelinerThinMedium.qmd): where the size is applied, and where the menu recognises it as Medium (`menuThickness`). Change both to the same value. Only `1.5` has been tested.
+To read or edit the patch, first [unhash it](#testing-against-a-new-os-version). It uses `1.5` in two places in [finelinerThinMedium.qmd](finelinerThinMedium.qmd): where the size is applied, and where the menu recognises it as Medium (`menuThickness`). Change both to the same value. Only `1.5` has been tested.
 
 ## How it works
 
@@ -98,7 +100,17 @@ The patch changes two files of the reMarkable interface as it loads. Nothing is 
 [qmldiff](https://github.com/asivery/qmldiff) can apply the patch on your computer to QML files extracted from your own tablet:
 
 ```sh
-qmldiff apply-diffs <qml-root> <output-folder> finelinerThinMedium.qmd
+qmldiff apply-diffs --hashtab <hashtab> <qml-root> <output-folder> finelinerThinMedium.qmd
+```
+
+Here `<hashtab>` is a copy of the file from your tablet. To turn the patch back into readable names, or to hash it again after editing, run the following. Both commands change the file in place.
+
+```sh
+qmldiff hash-diffs -r <hashtab> finelinerThinMedium.qmd
+```
+
+```sh
+qmldiff hash-diffs <hashtab> finelinerThinMedium.qmd
 ```
 
 A clean run shows that the patch still finds its targets. It does not show that it behaves correctly on the tablet. reMarkable's QML files are not included in this repository.

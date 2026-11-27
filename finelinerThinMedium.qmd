@@ -6,64 +6,64 @@
 ;
 ; Requires qt-resource-rebuilder (https://github.com/asivery/rm-xovi-extensions)
 
-AFFECT /qml/device/view/documentview/DocumentView.qml
-    TRAVERSE FocusScope#root > Item#_uiContainer > Toolbar#toolbar
-        REPLACE onPenThicknessSelected WITH {
-            onPenThicknessSelected: (thickness) => {
-                if (!documentViewTools.isWritingTool(documentViewTools.activePen.tool)) {
-                    return;
+AFFECT [[1224665461898798997]]
+    TRAVERSE [[8397993708429497603]]#[[6504254477]] > [[6502786168]]#[[15549782143769420265]] > [[233704648923420]]#[[233745975898428]]
+        REPLACE [[6720323873009494910]] WITH {
+            ~&6720323873009494910&~: (~&254549061334391125&~) => {
+                ~&5972376&~ (!~&7842069035455457876&~.~&13186392338616216743&~(~&7842069035455457876&~.~&254522140932088040&~.~&6504326343&~)) {
+                    ~&7083121450889&~;
                 }
-                // 17 = Fineliner. The signal carries an int, so remap here.
-                documentViewTools.activePen.thickness =
-                    (documentViewTools.activePen.tool === 17 && thickness === 2) ? 1.5 : thickness;
-                root.newPageVisible = false;
+                /* 17 = Fineliner. The signal carries an int, so remap here.*/
+                ~&7842069035455457876&~.~&254522140932088040&~.~&254549061334391125&~ =
+                    (~&7842069035455457876&~.~&254522140932088040&~.~&6504326343&~ === 17 && ~&254549061334391125&~ === 2) ? 1.5 : ~&254549061334391125&~;
+                ~&6504254477&~.~&6037617151381287454&~ = ~&214625660372&~;
             }
         }
     END TRAVERSE
 END AFFECT
 
 ; Pen menu: keep 1.5 from being reset, and show it as "Medium".
-AFFECT /qt/qml/xofm/libs/toolbar/qml/WritingTool.qml
-    TRAVERSE PenTool#root
+AFFECT [[6722609618937832156]]
+    TRAVERSE [[233699089663818]]#[[6504254477]]
         LOCATE BEFORE ALL
         INSERT {
-            // The thickness model only knows 1, 2, 3: present a 1.5 Fineliner as 2.
-            readonly property real menuThickness:
-                (root.pen.tool === 17 && root.pen.thickness === 1.5) ? 2 : root.pen.thickness
+            /* The thickness model only knows 1, 2, 3: present a 1.5 Fineliner as 2.*/
+            readonly property ~&6504243117&~ menuThickness:
+                (~&6504254477&~.~&197096108&~.~&6504326343&~ === 17 && ~&6504254477&~.~&197096108&~.~&254549061334391125&~ === 1.5) ? 2 : ~&6504254477&~.~&197096108&~.~&254549061334391125&~
         }
 
-        REPLACE ensureSelection WITH {
-            function ensureSelection()
+        REPLACE [[4129553690040935969]] WITH {
+            function ~&4129553690040935969&~()
             {
-                if (!toolModel.isValidTool(root.pen.tool)) {
-                    root.penToolSelected(toolModel.defaultTool());
+                ~&5972376&~ (!~&254549367728975064&~.~&486403039092031347&~(~&6504254477&~.~&197096108&~.~&6504326343&~)) {
+                    ~&6504254477&~.~&17088436279723538867&~(~&254549367728975064&~.~&478117897681566252&~());
                 }
-                if (!colorModel.isValidColor(root.pen.color, root.pen.colorCode)) {
-                    root.penColorSelected(colorModel.defaultRgbCode(), colorModel.defaultColorEnum());
+                ~&5972376&~ (!~&8399340017248501209&~.~&16051300290016870740&~(~&6504254477&~.~&197096108&~.~&214622605608&~, ~&6504254477&~.~&197096108&~.~&254525455067777027&~)) {
+                    ~&6504254477&~.~&604284659367095156&~(~&8399340017248501209&~.~&8204156355941058436&~(), ~&8399340017248501209&~.~&6102119203847019330&~());
                 }
-                if (!thicknessModel.isValidThickness(root.menuThickness)) {
-                    root.penThicknessSelected(thicknessModel.defaultThickness());
+                ~&5972376&~ (!~&8564000837190609446&~.~&9946718343130414977&~(~&6504254477&~.menuThickness)) {
+                    ~&6504254477&~.~&8168341223615502881&~(~&8564000837190609446&~.~&6102142810113562074&~());
                 }
             }
         }
     END TRAVERSE
 
     ; Highlight the button
-    TRAVERSE PenTool#root > FoldoutGrid:ThicknessGrid > Repeater > ArkControls.FoldoutItem
-        REPLACE selected WITH {
-            selected: root.menuThickness === thickness
+    TRAVERSE [[233699089663818]]#[[6504254477]] > [[432643201877637292]]:[[14525112301990522235]] > [[7712155293725601]] > [[425121728314878811.432643201877711221]]
+        REPLACE [[7713561545874130]] WITH {
+            ~&7713561545874130&~: ~&6504254477&~.menuThickness === ~&254549061334391125&~
         }
     END TRAVERSE
 
-    TRAVERSE PenTool#root > Item:foldoutContent > ColumnLayout#columnSelector > ArkControls.FoldoutSectionHeader[.label~nameForThickness]
-        REPLACE label WITH {
-            label: qsTranslate(thicknessModel.translationContext(), thicknessModel.nameForThickness(root.menuThickness))
+    TRAVERSE [[233699089663818]]#[[6504254477]] > [[6502786168]]:[[6144132522167405889]] > [[14125623155555875541]]#[[7069700017500842008]] > [[425121728314878811.13206231600618488452]][.[[214632764553]]~[[10393815700111895485]]]
+        REPLACE [[214632764553]] WITH {
+            ~&214632764553&~: ~&498653568678606587&~(~&8564000837190609446&~.~&10629391722784403741&~(), ~&8564000837190609446&~.~&10393815700111895485&~(~&6504254477&~.menuThickness))
         }
     END TRAVERSE
 
-    TRAVERSE PenTool#root > Item:foldoutContent > RowLayout#rowSelector > ColumnLayout > ArkControls.FoldoutSectionHeader[.label~nameForThickness]
-        REPLACE label WITH {
-            label: qsTranslate(thicknessModel.translationContext(), thicknessModel.nameForThickness(root.menuThickness))
+    TRAVERSE [[233699089663818]]#[[6504254477]] > [[6502786168]]:[[6144132522167405889]] > [[254501558939456351]]#[[500047409926864674]] > [[14125623155555875541]] > [[425121728314878811.13206231600618488452]][.[[214632764553]]~[[10393815700111895485]]]
+        REPLACE [[214632764553]] WITH {
+            ~&214632764553&~: ~&498653568678606587&~(~&8564000837190609446&~.~&10629391722784403741&~(), ~&8564000837190609446&~.~&10393815700111895485&~(~&6504254477&~.menuThickness))
         }
     END TRAVERSE
 END AFFECT
