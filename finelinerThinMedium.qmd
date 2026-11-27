@@ -1,0 +1,69 @@
+; Tested on reMarkable Paper Pro Move, OS 3.29.1.0.
+; Makes the Fineliner's "Medium" button select thickness 1.5 instead of 2.
+; Other pens, and the Thin and Thick buttons, are unchanged.
+;
+; SPDX-License-Identifier: GPL-3.0-only
+;
+; Requires qt-resource-rebuilder (https://github.com/asivery/rm-xovi-extensions)
+
+AFFECT /qml/device/view/documentview/DocumentView.qml
+    TRAVERSE FocusScope#root > Item#_uiContainer > Toolbar#toolbar
+        REPLACE onPenThicknessSelected WITH {
+            onPenThicknessSelected: (thickness) => {
+                if (!documentViewTools.isWritingTool(documentViewTools.activePen.tool)) {
+                    return;
+                }
+                // 17 = Fineliner. The signal carries an int, so remap here.
+                documentViewTools.activePen.thickness =
+                    (documentViewTools.activePen.tool === 17 && thickness === 2) ? 1.5 : thickness;
+                root.newPageVisible = false;
+            }
+        }
+    END TRAVERSE
+END AFFECT
+
+; Pen menu: keep 1.5 from being reset, and show it as "Medium".
+AFFECT /qt/qml/xofm/libs/toolbar/qml/WritingTool.qml
+    TRAVERSE PenTool#root
+        LOCATE BEFORE ALL
+        INSERT {
+            // The thickness model only knows 1, 2, 3: present a 1.5 Fineliner as 2.
+            readonly property real menuThickness:
+                (root.pen.tool === 17 && root.pen.thickness === 1.5) ? 2 : root.pen.thickness
+        }
+
+        REPLACE ensureSelection WITH {
+            function ensureSelection()
+            {
+                if (!toolModel.isValidTool(root.pen.tool)) {
+                    root.penToolSelected(toolModel.defaultTool());
+                }
+                if (!colorModel.isValidColor(root.pen.color, root.pen.colorCode)) {
+                    root.penColorSelected(colorModel.defaultRgbCode(), colorModel.defaultColorEnum());
+                }
+                if (!thicknessModel.isValidThickness(root.menuThickness)) {
+                    root.penThicknessSelected(thicknessModel.defaultThickness());
+                }
+            }
+        }
+    END TRAVERSE
+
+    ; Highlight the button
+    TRAVERSE PenTool#root > FoldoutGrid:ThicknessGrid > Repeater > ArkControls.FoldoutItem
+        REPLACE selected WITH {
+            selected: root.menuThickness === thickness
+        }
+    END TRAVERSE
+
+    TRAVERSE PenTool#root > Item:foldoutContent > ColumnLayout#columnSelector > ArkControls.FoldoutSectionHeader[.label~nameForThickness]
+        REPLACE label WITH {
+            label: qsTranslate(thicknessModel.translationContext(), thicknessModel.nameForThickness(root.menuThickness))
+        }
+    END TRAVERSE
+
+    TRAVERSE PenTool#root > Item:foldoutContent > RowLayout#rowSelector > ColumnLayout > ArkControls.FoldoutSectionHeader[.label~nameForThickness]
+        REPLACE label WITH {
+            label: qsTranslate(thicknessModel.translationContext(), thicknessModel.nameForThickness(root.menuThickness))
+        }
+    END TRAVERSE
+END AFFECT
