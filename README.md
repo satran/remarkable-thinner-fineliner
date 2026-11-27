@@ -20,7 +20,10 @@ Other devices and OS versions are untested. The patch depends on the internals o
 
 ## Before you start
 
-This is an unofficial modification. It is not affiliated with or supported by reMarkable, and you use it at your own risk.
+> [!WARNING]
+> **Use at your own risk.** I am not responsible for any damage this patch or these instructions cause, including a malfunctioning or unusable tablet, lost data or a voided warranty. It comes with no warranty of any kind; see sections 15 and 16 of the [license](LICENSE).
+
+This is an unofficial modification. It is not affiliated with or supported by reMarkable.
 
 You need developer mode for SSH access. **Enabling developer mode can erase the tablet**, so make sure your documents are synced or backed up first, and read reMarkable's warnings.
 
